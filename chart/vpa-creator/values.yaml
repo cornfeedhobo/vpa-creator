@@ -41,7 +41,7 @@ vpa:
     daemonsets: true
   # Update mode for workloads without an update-mode annotation.
   # Valid modes are Off, Initial, Recreate, InPlaceOrRecreate, and InPlace.
-  defaultUpdateMode: "InPlace"
+  defaultUpdateMode: "Off"
   # Comma-separated resource names for workloads without a controlled-resources annotation.
   # An empty string uses the VPA default.
   controlledResources: "cpu,memory"

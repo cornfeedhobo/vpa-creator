@@ -10,6 +10,9 @@
 {{- if not (kindIs "bool" .Values.vpa.enabled.daemonsets) }}
 {{- fail "vpa.enabled.daemonsets must be a boolean" }}
 {{- end }}
+{{- if and (ne .Values.vpa.controlledResources nil) (not (kindIs "string" .Values.vpa.controlledResources)) }}
+{{- fail "vpa.controlledResources must be a comma-separated string" }}
+{{- end }}
 {{- $validControlledValues := list "RequestsAndLimits" "RequestsOnly" }}
 {{- if not (has .Values.vpa.controlledValues $validControlledValues) }}
 {{- fail "vpa.controlledValues must be one of: RequestsAndLimits, RequestsOnly" }}

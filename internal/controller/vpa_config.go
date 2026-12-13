@@ -96,7 +96,8 @@ func ConfigForAnnotations(annotations map[string]string, config VPAConfig) (VPAC
 	if ok {
 		parsed, err := ParseControlledResources(controlledResources)
 		if err != nil {
-			return VPAConfig{}, err
+			return VPAConfig{}, fmt.Errorf("invalid %s annotation value %q: %w",
+				ControlledResourcesAnnotation, controlledResources, err)
 		}
 
 		config.ControlledResources = &parsed
@@ -172,11 +173,7 @@ func ParseControlledResources(value string) ([]corev1.ResourceName, error) {
 	}
 
 	if len(resources) == 0 {
-		return nil, fmt.Errorf(
-			"invalid %s annotation value %q, must include at least one resource",
-			ControlledResourcesAnnotation,
-			value,
-		)
+		return nil, fmt.Errorf("must include at least one resource")
 	}
 
 	return resources, nil

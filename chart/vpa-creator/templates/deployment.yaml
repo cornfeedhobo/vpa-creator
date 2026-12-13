@@ -49,6 +49,7 @@ spec:
             - --enable-statefulset-vpa={{ .Values.vpa.enabled.statefulsets }}
             - --enable-daemonset-vpa={{ .Values.vpa.enabled.daemonsets }}
             - --vpa-default-update-mode={{ .Values.vpa.defaultUpdateMode }}
+            - {{ printf "--vpa-controlled-resources=%s" (.Values.vpa.controlledResources | default "") | quote }}
             - --vpa-controlled-values={{ .Values.vpa.controlledValues }}
           securityContext: {{- toYaml .Values.securityContext | nindent 12 }}
           livenessProbe: {{- toYaml .Values.livenessProbe | nindent 12 }}

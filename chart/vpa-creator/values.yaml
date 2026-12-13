@@ -33,10 +33,20 @@ healthProbeBindAddress: ":8081"
 
 vpa:
   enabled:
+    # Watch Deployments and create a VPA for each one.
     deployments: true
+    # Watch StatefulSets and create a VPA for each one.
     statefulsets: true
+    # Watch DaemonSets and create a VPA for each one.
     daemonsets: true
-  defaultUpdateMode: "Off"
+  # Update mode for workloads without an update-mode annotation.
+  # Valid modes are Off, Initial, Recreate, InPlaceOrRecreate, and InPlace.
+  defaultUpdateMode: "InPlace"
+  # Comma-separated resource names for workloads without a controlled-resources annotation.
+  # An empty string uses the VPA default.
+  controlledResources: "cpu,memory"
+  # RequestsOnly adjusts requests. RequestsAndLimits adjusts both requests and limits.
+  # The controlled-values annotation overrides this setting for a workload.
   controlledValues: "RequestsAndLimits"
 
 metrics:

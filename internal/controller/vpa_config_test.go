@@ -211,10 +211,12 @@ func TestParseResourceListAnnotationRejectsInvalidValues(t *testing.T) {
 
 func TestConfigForObjectUsesConfiguredDefaultWithoutAnnotation(t *testing.T) {
 	deploy := &appsv1.Deployment{}
+	resources := []corev1.ResourceName{corev1.ResourceMemory}
 
 	config, err := ConfigForObject(deploy, VPAConfig{
-		UpdateMode:       vpav1.UpdateModeInPlace,
-		ControlledValues: vpav1.ContainerControlledValuesRequestsOnly,
+		UpdateMode:          vpav1.UpdateModeInPlace,
+		ControlledValues:    vpav1.ContainerControlledValuesRequestsOnly,
+		ControlledResources: &resources,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -223,6 +225,10 @@ func TestConfigForObjectUsesConfiguredDefaultWithoutAnnotation(t *testing.T) {
 	if config.UpdateMode != vpav1.UpdateModeInPlace {
 		t.Fatalf("expected update mode %q, got %q", vpav1.UpdateModeInPlace, config.UpdateMode)
 	}
+	if config.ControlledResources == nil {
+		t.Fatal("expected the controller default for controlled resources")
+	}
+	assertResourceNames(t, *config.ControlledResources, resources)
 	if config.ControlledValues != vpav1.ContainerControlledValuesRequestsOnly {
 		t.Fatalf("expected controlled values %q, got %q",
 			vpav1.ContainerControlledValuesRequestsOnly,
@@ -309,8 +315,10 @@ func TestConfigForObjectOrPodTemplateUsesPodTemplateAnnotation(t *testing.T) {
 		MaxAllowedAnnotation:          cpuMemoryMaxAllowedAnnotationValue,
 	}
 
+	resources := []corev1.ResourceName{corev1.ResourceMemory}
 	config, err := ConfigForObjectOrPodTemplate(deploy, podTemplateAnnotations, VPAConfig{
-		ControlledValues: vpav1.ContainerControlledValuesRequestsAndLimits,
+		ControlledResources: &resources,
+		ControlledValues:    vpav1.ContainerControlledValuesRequestsAndLimits,
 	})
 	if err != nil {
 		t.Fatal(err)

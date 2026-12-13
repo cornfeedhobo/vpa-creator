@@ -69,7 +69,7 @@ func main() {
 	var enableHTTP2 bool
 	var tlsOpts []func(*tls.Config)
 	var enableDeploymentVPA, enableStatefulSetVPA, enableDaemonSetVPA bool
-	var vpaUpdateMode, vpaControlledValues string
+	var vpaUpdateMode, vpaControlledResources, vpaControlledValues string
 	flag.StringVar(&metricsAddr, "metrics-bind-address", "0", "The address the metrics endpoint binds to. "+
 		"Use :8443 for HTTPS or :8080 for HTTP, or leave as 0 to disable the metrics service.")
 	flag.StringVar(&probeAddr, "health-probe-bind-address", ":8081", "The address the probe endpoint binds to.")
@@ -95,6 +95,9 @@ func main() {
 		"If set, create VPAs for DaemonSets.")
 	flag.StringVar(&vpaUpdateMode, "vpa-default-update-mode", string(vpav1.UpdateModeOff),
 		"Default update mode for workloads without an update-mode annotation. Valid values: "+controller.ValidUpdateModes+".")
+	flag.StringVar(&vpaControlledResources, "vpa-controlled-resources", "cpu,memory",
+		"Comma-separated resources for workloads without a controlled-resources annotation. "+
+			"Set to an empty string to use the VPA default.")
 	flag.StringVar(&vpaControlledValues, "vpa-controlled-values", string(vpav1.ContainerControlledValuesRequestsAndLimits),
 		"Default controlled values for workloads without a controlled-values annotation. "+
 			"Valid values: "+controller.ValidControlledValues+".")
@@ -119,6 +122,16 @@ func main() {
 			"value", vpaControlledValues,
 			"validValues", controller.ValidControlledValues)
 		os.Exit(1)
+	}
+
+	vpaConfig := controller.VPAConfig{UpdateMode: updateMode, ControlledValues: controlledValues}
+	if vpaControlledResources != "" {
+		resources, err := controller.ParseControlledResources(vpaControlledResources)
+		if err != nil {
+			setupLog.Error(err, "invalid --vpa-controlled-resources", "value", vpaControlledResources)
+			os.Exit(1)
+		}
+		vpaConfig.ControlledResources = &resources
 	}
 
 	// if the enable-http2 flag is false (the default), http/2 should be disabled
@@ -234,7 +247,6 @@ func main() {
 		os.Exit(1)
 	}
 
-	vpaConfig := controller.VPAConfig{UpdateMode: updateMode, ControlledValues: controlledValues}
 	if enableDeploymentVPA {
 		if err := (&controller.DeploymentReconciler{
 			Client:    mgr.GetClient(),

@@ -171,16 +171,16 @@ func TestParseMinReplicasRejectsInvalidValues(t *testing.T) {
 }
 
 func TestParseControlledResourcesAcceptsCommaSeparatedResources(t *testing.T) {
-	actual, err := ParseControlledResources("cpu, memory")
+	actual, err := ParseControlledResources("cpu, memory, example.com/gpu")
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	assertResourceNames(t, actual, []corev1.ResourceName{corev1.ResourceCPU, corev1.ResourceMemory})
+	assertResourceNames(t, actual, []corev1.ResourceName{corev1.ResourceCPU, corev1.ResourceMemory, "example.com/gpu"})
 }
 
-func TestParseControlledResourcesRejectsEmptyValues(t *testing.T) {
-	for _, value := range []string{"", " , "} {
+func TestParseControlledResourcesRejectsInvalidValues(t *testing.T) {
+	for _, value := range []string{"", " , ", "cpu memory", "cpu,invalid!/gpu", "example.com/"} {
 		t.Run(value, func(t *testing.T) {
 			if actual, err := ParseControlledResources(value); err == nil {
 				t.Fatalf("expected controlled resources to be rejected, got %#v", actual)
@@ -460,7 +460,7 @@ func TestConfigForObjectRejectsInvalidContainerResourcePolicyAnnotation(t *testi
 			ControlledValuesAnnotation: "Invalid",
 		},
 		"controlled-resources": {
-			ControlledResourcesAnnotation: "",
+			ControlledResourcesAnnotation: "cpu memory",
 		},
 		"min-allowed": {
 			MinAllowedAnnotation: cpuResourceAnnotation,

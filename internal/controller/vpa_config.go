@@ -11,6 +11,7 @@ import (
 	apiequality "k8s.io/apimachinery/pkg/api/equality"
 	"k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/resource"
+	"k8s.io/apimachinery/pkg/api/validate/content"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	vpav1 "k8s.io/autoscaler/vertical-pod-autoscaler/pkg/apis/autoscaling.k8s.io/v1"
@@ -167,6 +168,10 @@ func ParseControlledResources(value string) ([]corev1.ResourceName, error) {
 		resourceName := strings.TrimSpace(part)
 		if resourceName == "" {
 			continue
+		}
+		if problems := content.IsLabelKey(resourceName); len(problems) > 0 {
+			return nil, fmt.Errorf("invalid resource name %q in comma-separated list: %s",
+				resourceName, strings.Join(problems, "; "))
 		}
 
 		resources = append(resources, corev1.ResourceName(resourceName))
